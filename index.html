@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e18">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="A smart home engineering project by Fady W Hanna. Explore the TPAP MQTT Bridge architecture, automated validation, and interactive offline simulation.">
+  <meta name="author" content="Fady W Hanna">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TPAP MQTT Bridge | Smart Home Engineering">
+  <meta property="og:description" content="A local bridge for compatible Kasa switches, with an interactive offline demo and a look at the engineering behind it.">
+  <meta property="og:url" content="https://fadywg-dev.github.io/tpap-mqtt-bridge-website/">
+  <meta property="og:image" content="https://fadywg-dev.github.io/tpap-mqtt-bridge-website/assets/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="TPAP MQTT Bridge project title and Kasa to MQTT architecture diagram">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="TPAP MQTT Bridge | Smart Home Engineering">
+  <meta name="twitter:description" content="Explore a local smart home bridge and try the offline switch simulation.">
+  <meta name="twitter:image" content="https://fadywg-dev.github.io/tpap-mqtt-bridge-website/assets/social.png">
+  <link rel="canonical" href="https://fadywg-dev.github.io/tpap-mqtt-bridge-website/">
+  <link rel="icon" type="image/png" href="./assets/icon.png">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+  <title>TPAP MQTT Bridge | Smart Home Engineering</title>
+</head>
+<body id="top">
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="header">
+    <nav class="shell nav" aria-label="Main navigation">
+      <a class="brand" href="#top">
+        <img src="./assets/icon.png" width="35" height="35" alt="">
+        <span>TPAP <span>MQTT Bridge</span></span>
+      </a>
+      <button class="menu-toggle" type="button" aria-controls="nav-links" aria-expanded="false" hidden>Menu<span aria-hidden="true"></span></button>
+      <div class="nav-links" id="nav-links">
+        <a href="#architecture">Architecture</a>
+        <a href="#demo">Demo</a>
+        <a href="#engineering">Engineering</a>
+        <a href="#status">Status</a>
+      </div>
+      <a href="#status" class="nav-status"><i aria-hidden="true"></i> Private beta</a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="hero">
+      <div class="shell hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> Smart home engineering</p>
+          <h1>Bring Kasa switches <em>back online.</em></h1>
+          <p class="intro">TPAP MQTT Bridge connects compatible Kasa switches to Home Assistant through a separate local service. Explore the architecture and try the browser-only simulation.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#demo"><span class="play-mark" aria-hidden="true"></span> Try the simulation</a>
+            <a class="button secondary" href="#architecture">Explore the architecture</a>
+          </div>
+          <p class="hero-credit">Developed by <a href="#about">Fady W Hanna</a></p>
+        </div>
+
+        <figure class="architecture window" aria-labelledby="network-caption">
+          <figcaption id="network-caption" class="window-bar">
+            <span><i class="window-indicator" aria-hidden="true"></i> SYSTEM ARCHITECTURE</span>
+            <span class="window-meta">LOCAL NETWORK</span>
+          </figcaption>
+          <div class="diagram">
+            <div class="node kasa">
+              <span class="node-icon circuit" aria-hidden="true"></span>
+              <span><strong>Kasa switch</strong><small>Physical relay</small></span>
+            </div>
+            <div class="wire wire-a" aria-hidden="true"><span>TPAP</span><i></i></div>
+            <div class="node bridge">
+              <img src="./assets/icon.png" width="38" height="38" alt="">
+              <span><strong>TPAP Bridge</strong><small>Isolated service</small></span>
+            </div>
+            <div class="wire wire-b" aria-hidden="true"><span>MQTT 5</span><i></i></div>
+            <div class="node broker">
+              <span class="node-icon server" aria-hidden="true"></span>
+              <span><strong>MQTT broker</strong><small>State and commands</small></span>
+            </div>
+            <div class="wire wire-c" aria-hidden="true"><span>Discovery</span><i></i></div>
+            <div class="node home">
+              <span class="node-icon house" aria-hidden="true"></span>
+              <span><strong>Home Assistant</strong><small>MQTT integration</small></span>
+            </div>
+            <p class="sr-only">A Kasa switch exchanges TPAP messages with the isolated bridge. The bridge and Home Assistant communicate through an MQTT broker.</p>
+          </div>
+          <div class="diagram-footer"><span>TPAP <i aria-hidden="true"></i> MQTT <i aria-hidden="true"></i> HOME ASSISTANT</span><span>Protocol illustration</span></div>
+        </figure>
+      </div>
+
+      <dl class="shell metrics" aria-label="Verified results">
+        <div><dt>Automated tests passed</dt><dd>24</dd></div>
+        <div><dt>Handshake vectors passed</dt><dd>14</dd></div>
+        <div><dt>Container architectures</dt><dd>2</dd></div>
+        <div><dt>Reported Trivy findings</dt><dd>0</dd></div>
+      </dl>
+    </section>
+
+    <section class="section shell" id="architecture" aria-labelledby="architecture-heading">
+      <div class="section-intro split-intro">
+        <div><p class="eyebrow"><span></span> Problem &amp; architecture</p><h2 id="architecture-heading">Why the bridge exists.</h2></div>
+        <p>Some Kasa HS200 switches became unavailable in Home Assistant when their firmware required a different local authentication path. The bridge was built to investigate that path while keeping the existing TP-Link integration and working switches in place.</p>
+      </div>
+      <div class="three">
+        <article class="card feature"><span class="feature-icon shield" aria-hidden="true"></span><h3>Authenticate locally</h3><p>A pinned Python-Kasa implementation opens the TPAP session. The worker verifies the configured device identity before sending relay commands.</p></article>
+        <article class="card feature"><span class="feature-icon exchange" aria-hidden="true"></span><h3>Translate to MQTT</h3><p>The bridge publishes discovery, state and availability. It accepts explicit ON and OFF commands and rejects retained commands.</p></article>
+        <article class="card feature"><span class="feature-icon stack" aria-hidden="true"></span><h3>Keep devices independent</h3><p>Each switch has its own polling and reconnect behavior. A device outage can be handled without stopping the other workers.</p></article>
+      </div>
+    </section>
+
+    <section class="demo-section section" id="demo" aria-labelledby="demo-heading">
+      <div class="shell">
+        <div class="section-intro split-intro">
+          <div><p class="eyebrow"><span></span> Interactive demo</p><h2 id="demo-heading">A smart home sandbox.</h2></div>
+          <p>Toggle any fictional switch and follow its command, state and availability events. The simulation runs entirely in this browser.</p>
+        </div>
+        <div class="demo-layout">
+          <section class="window controls" aria-labelledby="controls-heading">
+            <div class="window-bar"><span><i class="window-indicator" aria-hidden="true"></i> SWITCH CONTROL</span><span class="sim-label"><i aria-hidden="true"></i> Simulation</span></div>
+            <div class="controls-body">
+              <div class="control-title">
+                <div><h3 id="controls-heading">Demo residence</h3><p id="device-count">3 of 6 switches on</p></div>
+                <button class="button small ghost" id="all-off" type="button" disabled>All off</button>
+              </div>
+              <div class="device-grid">
+                <button class="device" type="button" role="switch" aria-label="Entry light" aria-checked="true" data-device="entry-light" disabled><span class="device-icon bulb" aria-hidden="true"></span><span class="device-copy"><strong>Entry light</strong><small>Entryway</small></span><span class="switch-track" aria-hidden="true"></span></button>
+                <button class="device" type="button" role="switch" aria-label="Counter lights" aria-checked="false" data-device="counter-lights" disabled><span class="device-icon bulb" aria-hidden="true"></span><span class="device-copy"><strong>Counter lights</strong><small>Kitchen</small></span><span class="switch-track" aria-hidden="true"></span></button>
+                <button class="device" type="button" role="switch" aria-label="Reading lamp" aria-checked="true" data-device="reading-lamp" disabled><span class="device-icon lamp" aria-hidden="true"></span><span class="device-copy"><strong>Reading lamp</strong><small>Study</small></span><span class="switch-track" aria-hidden="true"></span></button>
+                <button class="device" type="button" role="switch" aria-label="Ceiling fan" aria-checked="false" data-device="ceiling-fan" disabled><span class="device-icon fan" aria-hidden="true"></span><span class="device-copy"><strong>Ceiling fan</strong><small>Guest room</small></span><span class="switch-track" aria-hidden="true"></span></button>
+                <button class="device" type="button" role="switch" aria-label="Workshop outlet" aria-checked="false" data-device="workshop-outlet" disabled><span class="device-icon outlet" aria-hidden="true"></span><span class="device-copy"><strong>Workshop outlet</strong><small>Workshop</small></span><span class="switch-track" aria-hidden="true"></span></button>
+                <button class="device" type="button" role="switch" aria-label="Porch sconce" aria-checked="true" data-device="porch-sconce" disabled><span class="device-icon bulb" aria-hidden="true"></span><span class="device-copy"><strong>Porch sconce</strong><small>Porch</small></span><span class="switch-track" aria-hidden="true"></span></button>
+              </div>
+              <div class="controls-bottom"><span>Fictional devices · No hardware connection</span><button type="button" class="text-button" id="reset" disabled>Reset simulation</button></div>
+              <p id="announcement" class="sr-only" role="status"></p>
+              <noscript><p>Enable JavaScript to interact with the fictional switches.</p></noscript>
+            </div>
+          </section>
+          <section class="window terminal" aria-labelledby="terminal-heading">
+            <div class="window-bar"><h3 id="terminal-heading"><i class="window-indicator" aria-hidden="true"></i> MQTT ACTIVITY</h3><span id="feed-state" class="sim-label"><i aria-hidden="true"></i> Simulated feed</span></div>
+            <div class="feed" id="feed" tabindex="0" role="region" aria-label="Simulated MQTT event history">
+              <ol id="events"></ol>
+              <p class="terminal-placeholder" id="empty-feed" hidden>No events yet.</p>
+            </div>
+            <div class="terminal-footer"><span>Browser-only events</span><div><button type="button" class="text-button" id="pause" disabled>Pause feed</button><button type="button" class="text-button" id="clear" disabled>Clear</button></div></div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="engineering" aria-labelledby="engineering-heading">
+      <div class="section-intro split-intro">
+        <div><p class="eyebrow"><span></span> Engineering</p><h2 id="engineering-heading">Smaller images.<br>Broader test coverage.</h2></div>
+        <p>The hardened Alpine image reduces the container footprint on both architectures. The private candidate was built, tested and scanned on ARM64 and AMD64.</p>
+      </div>
+      <div class="engineering-layout">
+        <figure class="card comparison" aria-labelledby="size-caption">
+          <figcaption id="size-caption"><h3>Container image size</h3><p>Docker-reported megabytes · Bookworm baseline vs. hardened Alpine</p></figcaption>
+          <div class="chart-group">
+            <div class="chart-group-title"><strong>ARM64</strong><span>51% smaller</span></div>
+            <div class="bar-row"><span>Before</span><div class="bar-track"><i class="bar arm-before"></i></div><strong>181.9 MB</strong></div>
+            <div class="bar-row"><span>After</span><div class="bar-track"><i class="bar arm-after after"></i></div><strong>89.75 MB</strong></div>
+          </div>
+          <div class="chart-group">
+            <div class="chart-group-title"><strong>AMD64</strong><span>44% smaller</span></div>
+            <div class="bar-row"><span>Before</span><div class="bar-track"><i class="bar amd-before"></i></div><strong>155.8 MB</strong></div>
+            <div class="bar-row"><span>After</span><div class="bar-track"><i class="bar amd-after after"></i></div><strong>86.56 MB</strong></div>
+          </div>
+        </figure>
+        <div class="assurance">
+          <article class="card achievement"><span class="check-icon" aria-hidden="true"></span><div><h3>Dual-architecture builds</h3><p>ARM64 and AMD64 builds passed alongside the automated regression suite.</p></div></article>
+          <article class="card achievement"><span class="check-icon" aria-hidden="true"></span><div><h3>Container scans</h3><p>Trivy reported zero OS and Python findings in either tested image.</p></div></article>
+          <article class="card achievement"><span class="check-icon" aria-hidden="true"></span><div><h3>Supervisor startup</h3><p>The isolated ARM64 Supervisor installed and started the candidate with an empty inventory.</p></div></article>
+        </div>
+      </div>
+      <div class="stack-panel"><h3>Technology stack</h3><ul class="tech"><li>Python</li><li>Python-Kasa</li><li>MQTT 5</li><li>Home Assistant</li><li>OpenSSL</li><li>Alpine Linux</li><li>Docker</li><li>GitHub Actions</li><li>Trivy</li></ul></div>
+    </section>
+
+    <section class="section timeline-section" id="timeline" aria-labelledby="timeline-heading">
+      <div class="shell timeline-layout">
+        <div class="section-intro"><p class="eyebrow"><span></span> Development timeline</p><h2 id="timeline-heading">From recovery<br>to validation.</h2></div>
+        <ol class="timeline">
+          <li><span>Original pilot</span><h3>Local recovery</h3><p>Proved authentication, relay control and state polling on the original HS200 pilot profile.</p></li>
+          <li><span>v2.0.0</span><h3>Multi-device bridge</h3><p>Added independent device workers, per-device availability, and MQTT identity preservation.</p></li>
+          <li><span>Validation candidate</span><h3>Hardened runtime</h3><p>Reduced the image footprint and added repeatable architecture builds and security scans.</p></li>
+          <li><span>v2.1.0-beta.1</span><h3>Private beta</h3><p>Passed an empty-inventory Supervisor startup. Hardware and security validation are still in progress.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section shell" id="status" aria-labelledby="status-heading">
+      <div class="section-intro split-intro">
+        <div><p class="eyebrow"><span></span> Compatibility &amp; status</p><h2 id="status-heading">A private candidate.</h2></div>
+        <p>The bridge is experimental and undergoing security validation. The software is not publicly available or recommended for critical installations.</p>
+      </div>
+      <div class="window matrix">
+        <table>
+          <caption class="sr-only">Compatibility and validation coverage</caption>
+          <thead><tr><th scope="col">Target</th><th scope="col">Evidence</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Kasa HS200, hardware 5.26 / firmware 1.4.0</th><td>Historical pilot on the original build</td></tr>
+            <tr><th scope="row">Home Assistant Supervisor, ARM64</th><td>Current isolated startup passed with zero devices</td></tr>
+            <tr><th scope="row">AMD64</th><td>Container CI passed. Supervisor compatibility unverified</td></tr>
+            <tr><th scope="row">Other hardware, firmware or models</th><td>Compatibility unverified</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section shell about-section" id="about" aria-labelledby="about-heading">
+      <div class="card about">
+        <div>
+          <p class="eyebrow"><span></span> The developer</p>
+          <h2 id="about-heading">Fady W Hanna</h2>
+          <p>Developer and maintainer of TPAP MQTT Bridge. This project brings together local device integration, reliable state synchronization, and reproducible container validation.</p>
+          <a class="text-button profile-link" href="https://github.com/fadywg-dev" rel="me" referrerpolicy="no-referrer">GitHub profile</a>
+        </div>
+        <img src="./assets/logo.png" width="250" height="100" alt="Original TPAP MQTT Bridge logo" loading="lazy">
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-layout">
+      <div><a class="brand" href="#top"><img src="./assets/icon.png" width="32" height="32" alt=""><span>TPAP <span>MQTT Bridge</span></span></a><p>An independent community project by Fady W Hanna. TPAP MQTT Bridge is unaffiliated with and unendorsed by TP-Link, Kasa, Home Assistant, and the Open Home Foundation.</p></div>
+      <a class="text-button" href="#top">Back to top</a>
+    </div>
+  </footer>
+</body>
+</html>
